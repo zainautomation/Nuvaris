@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuvaris AI — AI Voice Receptionist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ─────────────────────────────────────────
+       TOKENS
+    ───────────────────────────────────────── */
+    :root {
+      --dark:      #162032;
+      --off-white: #F5F4EF;
+      --white:     #FFFFFF;
+
+      --dark-70: rgba(22,32,50,.70);
+      --dark-45: rgba(22,32,50,.45);
+      --dark-20: rgba(22,32,50,.20);
+      --dark-10: rgba(22,32,50,.10);
+      --dark-05: rgba(22,32,50,.05);
+
+      --radius-sm:   8px;
+      --radius-md:  12px;
+      --radius-lg:  18px;
+      --radius-xl:  24px;
+      --radius-2xl: 36px;
+      --radius-full: 9999px;
+
+      --shadow-sm:  0 1px 3px rgba(22,32,50,.06), 0 1px 8px rgba(22,32,50,.04);
+      --shadow-md:  0 4px 16px rgba(22,32,50,.08), 0 2px 6px rgba(22,32,50,.04);
+      --shadow-lg:  0 12px 40px rgba(22,32,50,.10), 0 4px 12px rgba(22,32,50,.05);
+      --shadow-xl:  0 24px 64px rgba(22,32,50,.13), 0 8px 20px rgba(22,32,50,.06);
+    }
+
+    /* ─────────────────────────────────────────
+       RESET
+    ───────────────────────────────────────── */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+      background: var(--off-white);
+      color: var(--dark);
+      line-height:1.6;
+      -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
+    }
+    a { text-decoration:none; color:inherit; }
+    img { display:block; max-width:100%; }
+
+    /* ─────────────────────────────────────────
+       LAYOUT
+    ───────────────────────────────────────── */
+    .container { max-width:1140px; margin:0 auto; padding:0 28px; }
+    .section    { padding:108px 0; }
+    .section-white { background:var(--white); }
+
+    /* ─────────────────────────────────────────
+       TYPOGRAPHY
+    ───────────────────────────────────────── */
+    h1,h2,h3,h4 { line-height:1.12; letter-spacing:-.025em; font-weight:800; }
+
+    .eyebrow {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 14px;
+      border:1.5px solid var(--dark-20);
+      border-radius:var(--radius-full);
+      font-size:11px; font-weight:700;
+      letter-spacing:.08em; text-transform:uppercase;
+      color:var(--dark); margin-bottom:22px;
+    }
+    .eyebrow-dot {
+      width:6px; height:6px;
+      background:var(--dark); border-radius:50%;
+    }
+
+    .section-header { text-align:center; max-width:600px; margin:0 auto 72px; }
+    .section-header h2 { font-size:clamp(28px,4vw,44px); margin-bottom:16px; }
+    .section-header p  { font-size:17px; color:var(--dark-45); line-height:1.75; }
+
+    /* ─────────────────────────────────────────
+       BUTTONS
+    ───────────────────────────────────────── */
+    .btn {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:15px 30px;
+      border-radius:var(--radius-full);
+      font-size:14px; font-weight:700;
+      cursor:pointer; border:none;
+      transition:all .22s ease;
+      white-space:nowrap;
+    }
+    .btn-dark {
+      background:var(--dark); color:var(--off-white);
+    }
+    .btn-dark:hover { background:#0d1825; transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+
+    .btn-outline {
+      background:transparent;
+      color:var(--dark);
+      border:1.5px solid var(--dark-20);
+    }
+    .btn-outline:hover { border-color:var(--dark); transform:translateY(-1px); }
+
+    .btn-ghost {
+      background:transparent; color:var(--dark-70);
+      padding:12px 0; font-size:14px;
+    }
+    .btn-ghost:hover { color:var(--dark); }
+
+    .btn-full { width:100%; justify-content:center; }
+
+    .arrow { transition:transform .2s; }
+    .btn:hover .arrow { transform:translateX(4px); }
+
+    /* ─────────────────────────────────────────
+       NAVBAR
+    ───────────────────────────────────────── */
+    .navbar {
+      position:fixed; top:0; left:0; right:0; z-index:999;
+      padding:22px 0;
+      transition:all .3s ease;
+    }
+    .navbar.scrolled {
+      padding:14px 0;
+      background:rgba(245,244,239,.92);
+      backdrop-filter:blur(20px);
+      -webkit-backdrop-filter:blur(20px);
+      border-bottom:1px solid var(--dark-10);
+      box-shadow:var(--shadow-sm);
+    }
+    .navbar .container {
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .nav-logo {
+      display:flex; align-items:center; gap:10px;
+    }
+    .nav-logo-mark {
+      width:36px; height:36px;
+      background:var(--dark);
+      border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .nav-logo-mark svg { width:20px; height:20px; }
+    .nav-logo-name {
+      font-size:19px; font-weight:900;
+      letter-spacing:-.04em; color:var(--dark);
+    }
+    .nav-logo-name span { opacity:.45; }
+
+    .nav-links {
+      display:flex; align-items:center; gap:36px; list-style:none;
+    }
+    .nav-links a {
+      font-size:14px; font-weight:500; color:var(--dark-70);
+      transition:color .2s;
+    }
+    .nav-links a:hover { color:var(--dark); }
+
+    .nav-actions { display:flex; align-items:center; gap:12px; }
+
+    .hamburger {
+      display:none; flex-direction:column; gap:5px;
+      cursor:pointer; padding:4px; background:none; border:none;
+    }
+    .hamburger span {
+      width:22px; height:2px;
+      background:var(--dark); border-radius:2px;
+      transition:all .3s;
+    }
+
+    /* Mobile menu */
+    .mobile-nav {
+      display:none; position:fixed; inset:0;
+      background:var(--off-white); z-index:998;
+      flex-direction:column; align-items:center; justify-content:center;
+      gap:32px;
+    }
+    .mobile-nav.open { display:flex; }
+    .mobile-nav a { font-size:24px; font-weight:800; color:var(--dark); }
+    .mobile-nav-close {
+      position:absolute; top:24px; right:28px;
+      font-size:24px; background:none; border:none;
+      color:var(--dark-45); cursor:pointer;
+    }
+
+    /* ─────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────── */
+    .hero {
+      padding-top:152px; padding-bottom:96px;
+      position:relative; overflow:hidden;
+    }
+    .hero-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:72px; align-items:center;
+    }
+
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 16px;
+      background:var(--white);
+      border:1.5px solid var(--dark-10);
+      border-radius:var(--radius-full);
+      font-size:12px; font-weight:600; color:var(--dark);
+      margin-bottom:28px;
+      box-shadow:var(--shadow-sm);
+    }
+    .live-dot {
+      width:8px; height:8px; border-radius:50%;
+      background:#22c55e; position:relative; flex-shrink:0;
+    }
+    .live-dot::after {
+      content:''; position:absolute; inset:-4px;
+      border-radius:50%; background:rgba(34,197,94,.25);
+      animation:liveRing 1.8s ease-in-out infinite;
+    }
+    @keyframes liveRing {
+      0%,100% { transform:scale(1); opacity:.8; }
+      50%      { transform:scale(1.6); opacity:0; }
+    }
+
+    .hero h1 {
+      font-size:clamp(40px,5.5vw,68px);
+      font-weight:900; color:var(--dark);
+      margin-bottom:24px; line-height:1.05;
+    }
+    .hero h1 em {
+      font-style:normal; font-weight:900;
+      color:var(--dark-45);
+    }
+
+    .hero-sub {
+      font-size:17px; color:var(--dark-45);
+      line-height:1.8; max-width:460px;
+      margin-bottom:40px;
+    }
+
+    .hero-cta { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+
+    .hero-proof {
+      display:flex; align-items:center; gap:14px;
+      margin-top:52px; padding-top:36px;
+      border-top:1px solid var(--dark-10);
+    }
+    .proof-faces { display:flex; }
+    .proof-face {
+      width:30px; height:30px; border-radius:50%;
+      border:2px solid var(--off-white);
+      background:var(--dark); color:var(--off-white);
+      font-size:10px; font-weight:800;
+      display:flex; align-items:center; justify-content:center;
+      margin-left:-8px;
+    }
+    .proof-face:first-child { margin-left:0; }
+    .proof-text { font-size:13px; color:var(--dark-45); }
+    .proof-text strong { color:var(--dark); }
+
+    /* ─────────── Hero Visual ─────────── */
+    .hero-visual {
+      position:relative;
+      display:flex; align-items:center; justify-content:center;
+    }
+
+    /* Soft halo behind phone */
+    .hero-visual::before {
+      content:'';
+      position:absolute; inset:-60px;
+      background:radial-gradient(circle at 50% 50%, rgba(22,32,50,.06) 0%, transparent 70%);
+      pointer-events:none;
+    }
+
+    .phone {
+      position:relative; z-index:2;
+      width:252px;
+      background:var(--white);
+      border-radius:40px;
+      border:1.5px solid var(--dark-10);
+      box-shadow:var(--shadow-xl);
+      padding:18px 14px 26px;
+    }
+    .phone-pill {
+      width:90px; height:24px;
+      background:var(--dark);
+      border-radius:20px;
+      margin:0 auto 18px;
+    }
+    .phone-screen {
+      background:var(--off-white);
+      border-radius:26px;
+      padding:16px 14px;
+      min-height:300px;
+      display:flex; flex-direction:column; gap:14px;
+    }
+    .call-badge {
+      display:flex; align-items:center; justify-content:center;
+      gap:6px;
+      font-size:10px; font-weight:700;
+      text-transform:uppercase; letter-spacing:.06em;
+      color:#22c55e;
+    }
+    .call-badge .live-dot { width:6px; height:6px; }
+
+    .caller-block { text-align:center; }
+    .caller-icon {
+      width:52px; height:52px; border-radius:50%;
+      background:var(--dark);
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 8px; font-size:20px;
+    }
+    .caller-name { font-size:14px; font-weight:800; color:var(--dark); }
+    .caller-num  { font-size:11px; color:var(--dark-45); }
+
+    /* waveform */
+    .waveform {
+      display:flex; align-items:center; justify-content:center;
+      gap:3px; height:36px;
+    }
+    .wave-bar {
+      width:3.5px; border-radius:2px;
+      background:var(--dark);
+      animation:waveAnim 1.3s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(1)  { height:8px;  animation-delay:.00s; }
+    .wave-bar:nth-child(2)  { height:16px; animation-delay:.08s; }
+    .wave-bar:nth-child(3)  { height:26px; animation-delay:.16s; }
+    .wave-bar:nth-child(4)  { height:34px; animation-delay:.24s; }
+    .wave-bar:nth-child(5)  { height:22px; animation-delay:.32s; }
+    .wave-bar:nth-child(6)  { height:30px; animation-delay:.40s; }
+    .wave-bar:nth-child(7)  { height:18px; animation-delay:.48s; }
+    .wave-bar:nth-child(8)  { height:28px; animation-delay:.56s; }
+    .wave-bar:nth-child(9)  { height:14px; animation-delay:.64s; }
+    .wave-bar:nth-child(10) { height:24px; animation-delay:.72s; }
+    .wave-bar:nth-child(11) { height:10px; animation-delay:.80s; }
+    .wave-bar:nth-child(12) { height:20px; animation-delay:.88s; }
+    @keyframes waveAnim {
+      0%,100% { transform:scaleY(.35); }
+      50%      { transform:scaleY(1); }
+    }
+
+    .chat-bubbles {
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .bubble {
+      padding:8px 10px;
+      border-radius:12px;
+      font-size:10px; line-height:1.5;
+    }
+    .bubble-ai {
+      background:var(--dark); color:var(--off-white);
+      border-radius:12px 12px 12px 3px;
+    }
+    .bubble-label {
+      font-size:8px; font-weight:700;
+      text-transform:uppercase; letter-spacing:.06em;
+      margin-bottom:3px;
+      opacity:.6;
+    }
+    .bubble-caller {
+      background:var(--white);
+      color:var(--dark);
+      border:1px solid var(--dark-10);
+      border-radius:12px 12px 3px 12px;
+      align-self:flex-end;
+    }
+
+    /* Floating stat chips */
+    .chip {
+      position:absolute; z-index:3;
+      background:var(--white);
+      border:1px solid var(--dark-10);
+      border-radius:var(--radius-lg);
+      padding:12px 16px;
+      box-shadow:var(--shadow-lg);
+      display:flex; align-items:center; gap:10px;
+    }
+    .chip-icon {
+      width:34px; height:34px; border-radius:10px;
+      background:var(--off-white);
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px; flex-shrink:0;
+    }
+    .chip-val  { font-size:16px; font-weight:900; color:var(--dark); letter-spacing:-.02em; }
+    .chip-lbl  { font-size:10px; color:var(--dark-45); }
+    .chip-1 { top:24px; right:-16px; animation:floatA 3s ease-in-out infinite; }
+    .chip-2 { bottom:64px; left:-24px; animation:floatB 3s ease-in-out infinite .8s; }
+    .chip-3 { top:50%; right:-32px; animation:floatA 3s ease-in-out infinite 1.5s; transform:translateY(-50%); }
+    @keyframes floatA {
+      0%,100% { transform:translateY(0); }
+      50%      { transform:translateY(-8px); }
+    }
+    @keyframes floatB {
+      0%,100% { transform:translateY(0); }
+      50%      { transform:translateY(-8px); }
+    }
+
+    /* ─────────────────────────────────────────
+       TRUST BAR
+    ───────────────────────────────────────── */
+    .trust-bar {
+      padding:40px 0;
+      border-top:1px solid var(--dark-10);
+      border-bottom:1px solid var(--dark-10);
+    }
+    .trust-bar-inner { display:flex; flex-direction:column; align-items:center; gap:20px; }
+    .trust-label {
+      font-size:11px; font-weight:700;
+      text-transform:uppercase; letter-spacing:.1em;
+      color:var(--dark-45); margin-bottom:24px;
+    }
+    .trust-logos {
+      overflow:hidden; width:100%;
+      position:relative;
+      -webkit-mask-image:linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+      mask-image:linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
+    }
+    .trust-track {
+      display:flex; gap:14px;
+      width:max-content;
+      animation:marqueeLTR 32s linear infinite;
+    }
+    .trust-track:hover { animation-play-state:paused; }
+    @keyframes marqueeLTR {
+      0%   { transform:translateX(-50%); }
+      100% { transform:translateX(0); }
+    }
+    .trust-logo {
+      display:inline-flex; align-items:center; gap:9px;
+      padding:11px 22px;
+      background:var(--white);
+      border:1.5px solid var(--dark-10);
+      border-radius:var(--radius-full);
+      font-size:14px; font-weight:700;
+      color:var(--dark);
+      box-shadow:var(--shadow-sm);
+      white-space:nowrap; flex-shrink:0;
+      cursor:default;
+      transition:box-shadow .2s, border-color .2s;
+    }
+    .trust-logo:hover { border-color:var(--dark-20); box-shadow:var(--shadow-md); }
+
+    /* Showcase */
+    .showcase-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:22px;
+    }
+    .showcase-card {
+      border-radius:var(--radius-xl);
+      overflow:hidden;
+      border:1px solid var(--dark-10);
+      box-shadow:var(--shadow-md);
+      background:var(--white);
+      transition:all .3s ease;
+    }
+    .showcase-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-xl); }
+    .showcase-img-wrap {
+      height:220px; position:relative; overflow:hidden;
+      background:linear-gradient(135deg,#1e2d42,#2d4060);
+    }
+    .showcase-img-wrap img {
+      width:100%; height:100%; object-fit:cover;
+      transition:transform .5s ease; display:block;
+    }
+    .showcase-card:hover .showcase-img-wrap img { transform:scale(1.06); }
+    .showcase-overlay {
+      position:absolute; inset:0;
+      background:linear-gradient(to bottom, rgba(22,32,50,0) 35%, rgba(22,32,50,.55) 100%);
+    }
+    .showcase-img-tag {
+      position:absolute; top:14px; left:14px;
+      background:var(--off-white); color:var(--dark);
+      padding:5px 13px; border-radius:var(--radius-full);
+      font-size:10px; font-weight:800;
+      text-transform:uppercase; letter-spacing:.07em;
+    }
+    .showcase-body { padding:22px 24px; }
+    .showcase-body h3 { font-size:17px; margin-bottom:8px; }
+    .showcase-body p  { font-size:13px; color:var(--dark-45); line-height:1.68; }
+
+    /* ─────────────────────────────────────────
+       PROBLEM
+    ───────────────────────────────────────── */
+    .problem-grid {
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:72px; align-items:center;
+    }
+    .problem-content h2  { font-size:clamp(28px,3.5vw,42px); margin-bottom:20px; }
+    .problem-content > p { font-size:17px; color:var(--dark-45); line-height:1.8; margin-bottom:36px; }
+
+    .pain-list { display:flex; flex-direction:column; gap:18px; list-style:none; }
+    .pain-item { display:flex; align-items:flex-start; gap:14px; }
+    .pain-x {
+      width:22px; height:22px; border-radius:50%;
+      background:rgba(239,68,68,.1);
+      color:#ef4444;
+      font-size:11px; font-weight:900;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; margin-top:2px;
+    }
+    .pain-text { font-size:14px; color:var(--dark-45); line-height:1.6; }
+    .pain-text strong { color:var(--dark); display:block; margin-bottom:2px; font-size:15px; }
+
+    /* Missed calls card */
+    .miss-card {
+      background:var(--white);
+      border:1px solid var(--dark-10);
+      border-radius:var(--radius-xl);
+      padding:28px;
+      box-shadow:var(--shadow-xl);
+    }
+    .miss-head {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:22px;
+    }
+    .miss-title { font-size:14px; font-weight:800; }
+    .miss-date  { font-size:11px; color:var(--dark-45); margin-top:2px; }
+    .miss-tag {
+      padding:4px 10px;
+      background:rgba(239,68,68,.08);
+      color:#ef4444;
+      border-radius:var(--radius-full);
+      font-size:11px; font-weight:700;
+    }
+    .miss-list { display:flex; flex-direction:column; gap:10px; }
+    .miss-row {
+      display:flex; align-items:center; gap:12px;
+      padding:10px 12px;
+      background:var(--off-white);
+      border-radius:var(--radius-md);
+    }
+    .miss-row-icon {
+      width:34px; height:34px; border-radius:10px;
+      background:rgba(239,68,68,.08); font-size:15px;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .miss-row-name  { font-size:13px; font-weight:700; }
+    .miss-row-note  { font-size:11px; color:var(--dark-45); }
+    .miss-row-time  { font-size:11px; color:var(--dark-45); margin-left:auto; white-space:nowrap; }
+    .miss-total {
+      margin-top:18px; padding:16px;
+      background:rgba(239,68,68,.04);
+      border:1px solid rgba(239,68,68,.12);
+      border-radius:var(--radius-md);
+      text-align:center;
+    }
+    .miss-amount { font-size:30px; font-weight:900; color:#ef4444; letter-spacing:-.03em; }
+    .miss-amt-label { font-size:11px; color:var(--dark-45); margin-top:4px; }
+
+    /* ─────────────────────────────────────────
+       FEATURES
+    ───────────────────────────────────────── */
+    .features-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:20px;
+    }
+    .feat-card {
+      background:var(--white);
+      border:1px solid var(--dark-10);
+      border-radius:var(--radius-xl);
+      padding:32px;
+      transition:all .28s ease;
+      position:relative; overflow:hidden;
+    }
+    .feat-card::after {
+      content:'';
+      position:absolute; left:0; top:0; right:0; height:2.5px;
+      background:var(--dark);
+      transform:scaleX(0); transform-origin:left;
+      transition:transform .28s ease;
+    }
+    .feat-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); border-color:var(--dark-20); }
+    .feat-card:hover::after { transform:scaleX(1); }
+
+    .feat-icon {
+      width:48px; height:48px; border-radius:14px;
+      background:var(--off-white);
+      border:1px solid var(--dark-10);
+      display:flex; align-items:center; justify-content:center;
+      font-size:22px; margin-bottom:20px;
+    }
+    .feat-card h3 { font-size:17px; margin-bottom:10px; }
+    .feat-card p  { font-size:14px; color:var(--dark-45); line-height:1.7; }
+
+    .feat-card-wide {
+      grid-column:span 3;
+      display:grid; grid-template-columns:1fr 1fr;
+      gap:36px; align-items:center;
+      padding:36px 40px;
+    }
+    .feat-wide-visual {
+      background:var(--off-white);
+      border-radius:var(--radius-lg);
+      padding:24px;
+      border:1px solid var(--dark-10);
+    }
+    .routing-rows { display:flex; flex-direction:column; gap:10px; }
+    .routing-row {
+      display:flex; align-items:center; gap:12px;
+      padding:10px 14px;
+      background:var(--white);
+      border-radius:var(--radius-md);
+      border:1px solid var(--dark-10);
+      font-size:13px; font-weight:500;
+    }
+    .routing-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .routing-dot.green  { background:#22c55e; }
+    .routing-dot.amber  { background:#f59e0b; }
+    .routing-dot.red    { background:#ef4444; }
+    .routing-tag {
+      margin-left:auto;
+      padding:3px 10px;
+      border-radius:var(--radius-full);
+      font-size:10px; font-weight:700;
+    }
+    .tag-handled { background:rgba(34,197,94,.1);  color:#16a34a; }
+    .tag-routed  { background:rgba(245,158,11,.1); color:#b45309; }
+    .tag-urgent  { background:rgba(239,68,68,.1);  color:#dc2626; }
+
+    /* ─────────────────────────────────────────
+       HOW IT WORKS
+    ───────────────────────────────────────── */
+    .steps {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:32px; position:relative;
+    }
+    .steps::before {
+      content:'';
+      position:absolute; top:32px;
+      left:calc(16.67% + 16px); right:calc(16.67% + 16px);
+      height:1px; background:var(--dark-10); z-index:0;
+    }
+    .step { text-align:center; position:relative; z-index:1; }
+    .step-num {
+      width:64px; height:64px; border-radius:50%;
+      background:var(--dark); color:var(--off-white);
+      font-size:22px; font-weight:900;
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 24px;
+    }
+    .step h3 { font-size:18px; margin-bottom:10px; }
+    .step p  { font-size:14px; color:var(--dark-45); line-height:1.7; max-width:240px; margin:0 auto; }
+
+    /* ─────────────────────────────────────────
+       INDUSTRIES
+    ───────────────────────────────────────── */
+    .industries-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:18px;
+    }
+    .industry-card {
+      background:var(--off-white);
+      border:1px solid var(--dark-10);
+      border-radius:var(--radius-xl);
+      padding:28px;
+      transition:all .25s ease;
+    }
+    .industry-card:hover {
+      background:var(--white); border-color:var(--dark-20);
+      transform:translateY(-3px); box-shadow:var(--shadow-md);
+    }
+    .industry-emoji { font-size:34px; margin-bottom:14px; display:block; }
+    .industry-card h3 { font-size:16px; margin-bottom:8px; }
+    .industry-card p  { font-size:13px; color:var(--dark-45); line-height:1.65; }
+
+    /* ─────────────────────────────────────────
+       STATS (dark section)
+    ───────────────────────────────────────── */
+    .stats-section { background:var(--dark); padding:88px 0; }
+    .stats-grid {
+      display:grid; grid-template-columns:repeat(4,1fr);
+      gap:24px;
+    }
+    .stat-item { text-align:center; }
+    .stat-num {
+      font-size:clamp(40px,5vw,56px);
+      font-weight:900; color:var(--off-white);
+      letter-spacing:-.04em; line-height:1;
+      margin-bottom:10px;
+    }
+    .stat-lbl { font-size:14px; color:rgba(245,244,239,.45); }
+
+    /* ─────────────────────────────────────────
+       TESTIMONIALS
+    ───────────────────────────────────────── */
+    .testimonials-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:20px;
+    }
+    .testi-card {
+      background:var(--white);
+      border:1px solid var(--dark-10);
+      border-radius:var(--radius-xl);
+      padding:28px;
+      display:flex; flex-direction:column; gap:18px;
+    }
+    .testi-stars { color:var(--dark); font-size:14px; letter-spacing:2px; }
+    .testi-quote {
+      font-size:15px; color:var(--dark-70);
+      line-height:1.75; font-style:italic; flex:1;
+    }
+    .testi-author { display:flex; align-items:center; gap:12px; }
+    .testi-avatar {
+      width:42px; height:42px; border-radius:50%;
+      background:var(--dark);
+      color:var(--off-white);
+      font-size:14px; font-weight:800;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0;
+    }
+    .testi-name { font-size:14px; font-weight:800; }
+    .testi-role { font-size:12px; color:var(--dark-45); }
+
+    /* ─────────────────────────────────────────
+       PRICING
+    ───────────────────────────────────────── */
+    .pricing-grid {
+      display:grid; grid-template-columns:repeat(3,1fr);
+      gap:20px; align-items:start;
+    }
+    .price-card {
+      background:var(--white);
+      border:1.5px solid var(--dark-10);
+      border-radius:var(--radius-xl);
+      padding:32px;
+      transition:all .28s ease;
+      position:relative;
+    }
+    .price-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+    .price-card.featured {
+      background:var(--dark);
+      border-color:var(--dark);
+      color:var(--off-white);
+    }
+    .popular-tag {
+      position:absolute; top:-14px; left:50%;
+      transform:translateX(-50%);
+      background:var(--off-white); color:var(--dark);
+      padding:4px 14px;
+      border-radius:var(--radius-full);
+      font-size:11px; font-weight:800;
+      white-space:nowrap; border:1.5px solid var(--dark-10);
+    }
+    .price-plan { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.1em; margin-bottom:14px; }
+    .price-plan.light { color:rgba(245,244,239,.5); }
+    .price-amount {
+      font-size:52px; font-weight:900;
+      letter-spacing:-.04em; line-height:1;
+      margin-bottom:6px;
+    }
+    .price-currency { font-size:24px; font-weight:800; vertical-align:super; }
+    .price-period   { font-size:14px; font-weight:500; opacity:.5; }
+    .price-desc {
+      font-size:13px; line-height:1.6;
+      margin-bottom:24px; opacity:.5;
+    }
+    .price-divider { height:1px; background:var(--dark-10); margin:20px 0; }
+    .price-divider.light { background:rgba(245,244,239,.12); }
+
+    .price-features { list-style:none; display:flex; flex-direction:column; gap:12px; margin-bottom:28px; }
+    .price-feat { display:flex; align-items:center; gap:10px; font-size:14px; }
+    .pf-yes {
+      width:18px; height:18px; border-radius:50%; flex-shrink:0;
+      background:rgba(34,197,94,.12); color:#22c55e;
+      font-size:9px; display:flex; align-items:center; justify-content:center;
+    }
+    .pf-yes.dark-bg { background:rgba(34,197,94,.2); }
+    .pf-no {
+      width:18px; height:18px; border-radius:50%; flex-shrink:0;
+      background:var(--dark-05); color:var(--dark-20);
+      font-size:9px; display:flex; align-items:center; justify-content:center;
+    }
+
+    /* ─────────────────────────────────────────
+       FAQ
+    ───────────────────────────────────────── */
+    .faq-list { max-width:700px; margin:0 auto; display:flex; flex-direction:column; gap:10px; }
+    .faq-item {
+      background:var(--white); border:1px solid var(--dark-10);
+      border-radius:var(--radius-lg); overflow:hidden;
+    }
+    .faq-item.open { border-color:var(--dark-20); }
+    .faq-q {
+      padding:20px 24px;
+      display:flex; align-items:center; justify-content:space-between;
+      cursor:pointer; gap:16px;
+    }
+    .faq-q-text { font-size:15px; font-weight:700; }
+    .faq-toggle {
+      width:26px; height:26px; border-radius:50%;
+      background:var(--off-white); border:1px solid var(--dark-10);
+      display:flex; align-items:center; justify-content:center;
+      font-size:16px; flex-shrink:0; font-weight:300;
+      transition:all .3s;
+    }
+    .faq-item.open .faq-toggle { background:var(--dark); color:var(--off-white); transform:rotate(45deg); }
+    .faq-body { max-height:0; overflow:hidden; transition:max-height .32s ease; }
+    .faq-body-inner { padding:0 24px 20px; font-size:14px; color:var(--dark-45); line-height:1.75; }
+
+    /* ─────────────────────────────────────────
+       FINAL CTA
+    ───────────────────────────────────────── */
+    .cta-section {
+      background:var(--white);
+      border-top:1px solid var(--dark-10);
+    }
+    .cta-inner { text-align:center; max-width:600px; margin:0 auto; }
+    .cta-inner h2 { font-size:clamp(30px,4.5vw,52px); margin-bottom:16px; }
+    .cta-inner > p { font-size:17px; color:var(--dark-45); margin-bottom:40px; line-height:1.8; }
+    .cta-buttons { display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; }
+    .cta-note { margin-top:20px; font-size:12px; color:var(--dark-20); }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    .footer { background:var(--dark); padding:64px 0 32px; }
+    .footer-grid {
+      display:grid; grid-template-columns:2fr 1fr 1fr 1fr;
+      gap:48px; margin-bottom:48px;
+    }
+    .footer-brand p { font-size:14px; color:rgba(245,244,239,.4); margin-top:16px; line-height:1.75; max-width:260px; }
+    .footer-col h4 {
+      font-size:11px; font-weight:800;
+      text-transform:uppercase; letter-spacing:.1em;
+      color:rgba(245,244,239,.9);
+      margin-bottom:16px;
+    }
+    .footer-links { list-style:none; display:flex; flex-direction:column; gap:10px; }
+    .footer-links a { font-size:14px; color:rgba(245,244,239,.4); transition:color .2s; }
+    .footer-links a:hover { color:rgba(245,244,239,.85); }
+    .footer-bottom {
+      padding-top:32px; border-top:1px solid rgba(245,244,239,.08);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .footer-bottom p  { font-size:13px; color:rgba(245,244,239,.25); }
+    .footer-btm-links { display:flex; gap:24px; }
+    .footer-btm-links a { font-size:13px; color:rgba(245,244,239,.25); transition:color .2s; }
+    .footer-btm-links a:hover { color:rgba(245,244,239,.6); }
+
+    /* Footer logo */
+    .footer-logo-name { font-size:19px; font-weight:900; letter-spacing:-.04em; color:var(--off-white); }
+    .footer-logo-name span { opacity:.4; }
+    .footer-logo-mark-footer { background:rgba(245,244,239,.08); }
+
+    /* ─────────────────────────────────────────
+       SCROLL ANIMATIONS
+    ───────────────────────────────────────── */
+    .reveal {
+      opacity:0; transform:translateY(20px);
+      transition:opacity .6s ease, transform .6s ease;
+    }
+    .reveal.d1 { transition-delay:.1s; }
+    .reveal.d2 { transition-delay:.2s; }
+    .reveal.d3 { transition-delay:.3s; }
+    .reveal.d4 { transition-delay:.4s; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────── */
+    @media(max-width:1024px) {
+      .hero-grid    { grid-template-columns:1fr; text-align:center; gap:56px; }
+      .hero-sub     { margin-left:auto; margin-right:auto; }
+      .hero-cta     { justify-content:center; }
+      .hero-proof   { justify-content:center; }
+      .hero-visual  { order:-1; }
+      .chip-2,.chip-3 { display:none; }
+      .problem-grid { grid-template-columns:1fr; }
+      .feat-card-wide { grid-column:span 3; }
+      .stats-grid   { grid-template-columns:repeat(2,1fr); gap:40px; }
+      .footer-grid  { grid-template-columns:1fr 1fr; gap:32px; }
+    }
+
+    @media(max-width:768px) {
+      .section { padding:80px 0; }
+      .nav-links,.nav-actions { display:none; }
+      .hamburger { display:flex; }
+      .hero { padding-top:130px; padding-bottom:72px; }
+      .features-grid { grid-template-columns:1fr; }
+      .feat-card-wide { grid-column:span 1; grid-template-columns:1fr; }
+      .steps { grid-template-columns:1fr; }
+      .steps::before { display:none; }
+      .industries-grid  { grid-template-columns:1fr 1fr; }
+      .testimonials-grid{ grid-template-columns:1fr; }
+      .pricing-grid     { grid-template-columns:1fr; }
+      .footer-bottom    { flex-direction:column; gap:14px; text-align:center; }
+      .showcase-grid    { grid-template-columns:1fr; }
+    }
+
+    @media(max-width:520px) {
+      .trust-logos     { gap:24px; }
+      .industries-grid { grid-template-columns:1fr; }
+      .footer-grid     { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     MOBILE NAV
+══════════════════════════════════════════ -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-close" id="mobileClose">✕</button>
+  <a href="#features"    onclick="closeMobile()">Features</a>
+  <a href="#how-it-works" onclick="closeMobile()">How It Works</a>
+  <a href="#industries"  onclick="closeMobile()">Industries</a>
+  <a href="#pricing"     onclick="closeMobile()">Pricing</a>
+  <a href="#faq"         onclick="closeMobile()">FAQ</a>
+  <a href="https://calendly.com" class="btn btn-dark" onclick="closeMobile()" style="margin-top:8px;">Book a Demo</a>
+</div>
+
+<!-- ══════════════════════════════════════════
+     NAVBAR
+══════════════════════════════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-mark">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="6" width="14" height="10" rx="3" fill="#F5F4EF" fill-opacity=".9"/>
+          <path d="M7 6V5a3 3 0 016 0v1" stroke="#F5F4EF" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="10" cy="11" r="1.5" fill="#162032"/>
+          <path d="M8 15h4" stroke="#F5F4EF" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="nav-logo-name">Nuvaris<span>AI</span></span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#industries">Industries</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="tel:9417052283" class="btn btn-outline" style="padding:10px 22px;font-size:13px;">941-705-2283</a>
+      <a href="https://calendly.com" class="btn btn-dark" style="padding:10px 22px;font-size:13px;">Book a Demo <span class="arrow">→</span></a>
+    </div>
+
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     HERO
+══════════════════════════════════════════ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+
+      <!-- Left -->
+      <div class="hero-content">
+        <h1>Turning Every Ring<br><em>Into Revenue</em></h1>
+
+        <p class="hero-sub">
+          Nuvaris AI answers every call instantly — booking appointments, routing
+          enquiries, and handling customers in multiple languages, around the clock.
+          No missed calls. No missed revenue. Ever.
+        </p>
+
+        <div class="hero-cta">
+          <a href="https://calendly.com" class="btn btn-dark">Book a Free Demo <span class="arrow">→</span></a>
+          <a href="tel:9417052283" class="btn btn-ghost">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 2h3l1.5 3.5L6 7s1 2 3 3l1.5-1.5L14 10v3a1 1 0 01-1 1C5.5 14 2 7.5 2 3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" fill="none"/>
+            </svg>
+            Call 941-705-2283
+          </a>
+        </div>
+
+        <div class="hero-proof">
+          <div class="proof-faces">
+            <div class="proof-face">JM</div>
+            <div class="proof-face" style="background:#2d3f5a;">SR</div>
+            <div class="proof-face" style="background:#3d526e;">DK</div>
+            <div class="proof-face" style="background:#243347;">AP</div>
+            <div class="proof-face" style="background:#1a2a3d;">LC</div>
+          </div>
+          <p class="proof-text">Trusted by <strong>clinics, law firms, auto shops & more</strong> across the US</p>
+        </div>
+      </div>
+
+      <!-- Right — Phone Mockup -->
+      <div class="hero-visual">
+        <!-- Floating chips -->
+        <div class="chip chip-1">
+          <div class="chip-icon">✅</div>
+          <div>
+            <div class="chip-val">98%</div>
+            <div class="chip-lbl">Answer Rate</div>
+          </div>
+        </div>
+        <div class="chip chip-2">
+          <div class="chip-icon">💰</div>
+          <div>
+            <div class="chip-val">3x</div>
+            <div class="chip-lbl">More Leads</div>
+          </div>
+        </div>
+        <div class="chip chip-3">
+          <div class="chip-icon">🕐</div>
+          <div>
+            <div class="chip-val">24/7</div>
+            <div class="chip-lbl">Always On</div>
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="phone">
+          <div class="phone-pill"></div>
+          <div class="phone-screen">
+            <div class="call-badge">
+              <span class="live-dot"></span>
+              Live Call
+            </div>
+
+            <div class="caller-block">
+              <div class="caller-icon">📞</div>
+              <div class="caller-name">Incoming Call</div>
+              <div class="caller-num">+1 (555) 847-2031</div>
+            </div>
+
+            <div class="waveform">
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+              <div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+
+            <div class="chat-bubbles">
+              <div class="bubble bubble-ai">
+                <div class="bubble-label">Nuvaris AI</div>
+                Hi! Thanks for calling. How can I help you today?
+              </div>
+              <div class="bubble bubble-caller">
+                <div class="bubble-label" style="color:var(--dark-45);">Caller</div>
+                I'd like to book an appointment.
+              </div>
+              <div class="bubble bubble-ai">
+                <div class="bubble-label">Nuvaris AI</div>
+                Of course — what time works best for you?
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     TRUST BAR
+══════════════════════════════════════════ -->
+<div class="trust-bar">
+  <div class="container">
+    <div class="trust-bar-inner">
+      <p class="trust-label">Trusted by businesses across industries</p>
+      <div class="trust-logos">
+        <div class="trust-track">
+          <!-- Set 1 -->
+          <span class="trust-logo">Clearwater Auto Works</span>
+          <span class="trust-logo">Hargrove &amp; Associates</span>
+          <span class="trust-logo">MedFirst Urgent Care</span>
+          <span class="trust-logo">Lumière Aesthetics</span>
+          <span class="trust-logo">Apex Fitness Club</span>
+          <span class="trust-logo">Serenity Senior Living</span>
+          <span class="trust-logo">ProFlow Plumbing Co.</span>
+          <span class="trust-logo">The Grand Meridian</span>
+          <!-- Set 2 — duplicate for seamless loop -->
+          <span class="trust-logo">Clearwater Auto Works</span>
+          <span class="trust-logo">Hargrove &amp; Associates</span>
+          <span class="trust-logo">MedFirst Urgent Care</span>
+          <span class="trust-logo">Lumière Aesthetics</span>
+          <span class="trust-logo">Apex Fitness Club</span>
+          <span class="trust-logo">Serenity Senior Living</span>
+          <span class="trust-logo">ProFlow Plumbing Co.</span>
+          <span class="trust-logo">The Grand Meridian</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SHOWCASE
+══════════════════════════════════════════ -->
+<section class="section section-white">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>The Experience</div>
+      <h2>AI That Sounds Like Your Best Receptionist</h2>
+      <p>Nuvaris AI delivers natural, human-like conversations that book appointments, capture leads, and serve your customers — 24 hours a day, in any language.</p>
+    </div>
+    <div class="showcase-grid">
+
+      <div class="showcase-card reveal">
+        <div class="showcase-img-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=700&q=80"
+            alt="Professional AI receptionist answering calls"
+            loading="lazy"
+          />
+          <div class="showcase-overlay"></div>
+          <div class="showcase-img-tag">Always Answering</div>
+        </div>
+        <div class="showcase-body">
+          <h3>Every Call Answered on the First Ring</h3>
+          <p>Your AI receptionist responds instantly with a warm, professional voice — indistinguishable from a real human, every single time.</p>
+        </div>
+      </div>
+
+      <div class="showcase-card reveal d2">
+        <div class="showcase-img-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?auto=format&fit=crop&w=700&q=80"
+            alt="Smart appointment booking system"
+            loading="lazy"
+          />
+          <div class="showcase-overlay"></div>
+          <div class="showcase-img-tag">Smart Booking</div>
+        </div>
+        <div class="showcase-body">
+          <h3>Appointments Booked Automatically</h3>
+          <p>Callers book, reschedule, and confirm appointments in real time — synced directly to your calendar with zero manual effort.</p>
+        </div>
+      </div>
+
+      <div class="showcase-card reveal d4">
+        <div class="showcase-img-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=700&q=80"
+            alt="AI receptionist serving all business types"
+            loading="lazy"
+          />
+          <div class="showcase-overlay"></div>
+          <div class="showcase-img-tag">Any Industry</div>
+        </div>
+        <div class="showcase-body">
+          <h3>Trained Specifically on Your Business</h3>
+          <p>From law firms to auto shops, your AI learns your services, team, and FAQs — so every answer sounds like it came from you.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     PROBLEM
+══════════════════════════════════════════ -->
+<section class="section section-white" id="problem">
+  <div class="container">
+    <div class="problem-grid">
+      <div class="problem-content reveal">
+        <div class="eyebrow"><span class="eyebrow-dot"></span>The Problem</div>
+        <h2>Every Missed Call is<br>Missed Revenue</h2>
+        <p>Your front desk can't be everywhere. After-hours calls hit voicemail. Lunch breaks go unanswered. Every missed call is a potential client choosing your competitor.</p>
+        <ul class="pain-list">
+          <li class="pain-item">
+            <div class="pain-x">✕</div>
+            <div class="pain-text">
+              <strong>62% of calls go unanswered after hours</strong>
+              Most businesses bleed leads overnight and on weekends without realising it.
+            </div>
+          </li>
+          <li class="pain-item">
+            <div class="pain-x">✕</div>
+            <div class="pain-text">
+              <strong>Receptionists cost $35K–$60K per year</strong>
+              And they still can't handle every call simultaneously or work weekends.
+            </div>
+          </li>
+          <li class="pain-item">
+            <div class="pain-x">✕</div>
+            <div class="pain-text">
+              <strong>80% of callers won't leave a voicemail</strong>
+              They simply call your competitor and book with them instead.
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="reveal d2">
+        <div class="miss-card">
+          <div class="miss-head">
+            <div>
+              <div class="miss-title">Missed Calls Today</div>
+              <div class="miss-date">Mon, Apr 22 · After Hours</div>
+            </div>
+            <div class="miss-tag">−$4,200 lost</div>
+          </div>
+          <div class="miss-list">
+            <div class="miss-row">
+              <div class="miss-row-icon">📵</div>
+              <div>
+                <div class="miss-row-name">New Patient Inquiry</div>
+                <div class="miss-row-note">Called 3×, no voicemail left</div>
+              </div>
+              <div class="miss-row-time">9:43 PM</div>
+            </div>
+            <div class="miss-row">
+              <div class="miss-row-icon">📵</div>
+              <div>
+                <div class="miss-row-name">+1 (555) 293-4812</div>
+                <div class="miss-row-note">Booking request — chose competitor</div>
+              </div>
+              <div class="miss-row-time">7:21 PM</div>
+            </div>
+            <div class="miss-row">
+              <div class="miss-row-icon">📵</div>
+              <div>
+                <div class="miss-row-name">+1 (555) 871-0043</div>
+                <div class="miss-row-note">Urgent inquiry, no answer</div>
+              </div>
+              <div class="miss-row-time">12:04 PM</div>
+            </div>
+          </div>
+          <div class="miss-total">
+            <div class="miss-amount">$50,400</div>
+            <div class="miss-amt-label">Average annual revenue lost from missed calls</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FEATURES
+══════════════════════════════════════════ -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Features</div>
+      <h2>Everything a Receptionist Does — Only Better</h2>
+      <p>Nuvaris AI handles the full front-desk experience with the warmth of a human and the reliability of a machine.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feat-card reveal">
+        <div class="feat-icon">🎙️</div>
+        <h3>Human-Like Voice</h3>
+        <p>Our AI sounds completely natural and warm. Callers won't know they're speaking to an AI unless you choose to tell them.</p>
+      </div>
+      <div class="feat-card reveal d1">
+        <div class="feat-icon">📅</div>
+        <h3>Appointment Booking</h3>
+        <p>Integrates with your calendar to book, reschedule, and confirm appointments in real time — automatically.</p>
+      </div>
+      <div class="feat-card reveal d2">
+        <div class="feat-icon">⚡</div>
+        <h3>Instant Lead Capture</h3>
+        <p>Every caller's name, number, and intent is sent straight to your team. No warm lead slips through the cracks — ever.</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon">🌙</div>
+        <h3>24/7/365 Availability</h3>
+        <p>Never closes. Never sleeps. Never calls in sick. On duty every hour of every day — including holidays and weekends.</p>
+      </div>
+      <div class="feat-card reveal d1">
+        <div class="feat-icon">🌍</div>
+        <h3>Multilingual Support</h3>
+        <p>Communicates fluently with callers in multiple languages — so you never lose a customer due to a language barrier.</p>
+      </div>
+      <div class="feat-card reveal d2">
+        <div class="feat-icon">🔗</div>
+        <h3>Seamless Integrations</h3>
+        <p>Works with Google Calendar, Calendly, your CRM, and scheduling tools — syncing your bookings automatically in real time.</p>
+      </div>
+
+      <!-- Wide card -->
+      <div class="feat-card feat-card-wide reveal">
+        <div>
+          <div class="feat-icon">🔀</div>
+          <h3>Intelligent Call Routing</h3>
+          <p style="font-size:15px;color:var(--dark-45);line-height:1.75;margin-bottom:0;">
+            Your AI knows when a call needs a human touch. Complex questions, urgent issues, and VIP callers get routed
+            to the right team member instantly — so nothing important slips through.
+          </p>
+        </div>
+        <div class="feat-wide-visual">
+          <div class="routing-rows">
+            <div class="routing-row">
+              <div class="routing-dot green"></div>
+              Appointment booking request
+              <span class="routing-tag tag-handled">Handled by AI</span>
+            </div>
+            <div class="routing-row">
+              <div class="routing-dot amber"></div>
+              Billing enquiry — existing patient
+              <span class="routing-tag tag-routed">Routed to team</span>
+            </div>
+            <div class="routing-row">
+              <div class="routing-dot red"></div>
+              Urgent medical concern
+              <span class="routing-tag tag-urgent">Priority transfer</span>
+            </div>
+            <div class="routing-row">
+              <div class="routing-dot green"></div>
+              General FAQ
+              <span class="routing-tag tag-handled">Handled by AI</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     HOW IT WORKS
+══════════════════════════════════════════ -->
+<section class="section section-white" id="how-it-works">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>How It Works</div>
+      <h2>Up and Running in 48 Hours</h2>
+      <p>We handle everything. You just forward your calls and watch your business run itself.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">1</div>
+        <h3>We Learn Your Business</h3>
+        <p>We gather your FAQs, services, team structure, and calendar setup — everything your AI needs to represent you perfectly.</p>
+      </div>
+      <div class="step reveal d2">
+        <div class="step-num">2</div>
+        <h3>We Build Your AI</h3>
+        <p>Your custom AI receptionist is built, trained, and tested — with the exact voice, tone, and knowledge your brand requires.</p>
+      </div>
+      <div class="step reveal d4">
+        <div class="step-num">3</div>
+        <h3>Go Live & Grow</h3>
+        <p>Forward your number and you're live. Calls answered, leads captured, appointments booked — completely on autopilot.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     INDUSTRIES
+══════════════════════════════════════════ -->
+<section class="section" id="industries">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Industries</div>
+      <h2>Built for Businesses That Can't Miss a Call</h2>
+      <p>From medical clinics to law firms, Nuvaris AI is built for businesses where every call counts.</p>
+    </div>
+    <div class="industries-grid">
+      <div class="industry-card reveal">
+        <span class="industry-emoji">⚖️</span>
+        <h3>Law Firms</h3>
+        <p>Qualify new client enquiries, schedule consultations, and capture case details around the clock — never miss a potential client again.</p>
+      </div>
+      <div class="industry-card reveal d1">
+        <span class="industry-emoji">🏥</span>
+        <h3>Urgent Care & Medical Spas</h3>
+        <p>Book appointments, handle patient enquiries, and manage urgent call routing without overloading your front desk staff.</p>
+      </div>
+      <div class="industry-card reveal d2">
+        <span class="industry-emoji">🔧</span>
+        <h3>Plumbing & Home Services</h3>
+        <p>Answer every service call, provide instant quotes, and book jobs while your crew is out on site getting work done.</p>
+      </div>
+      <div class="industry-card reveal">
+        <span class="industry-emoji">🏋️</span>
+        <h3>Fitness & Gyms</h3>
+        <p>Handle membership enquiries, class bookings, and cancellations 24/7 — keeping your front desk free for members in the building.</p>
+      </div>
+      <div class="industry-card reveal d1">
+        <span class="industry-emoji">🏨</span>
+        <h3>Hotels & Hospitality</h3>
+        <p>Manage reservations, guest enquiries, and overflow calls during peak periods without putting callers on hold.</p>
+      </div>
+      <div class="industry-card reveal d2">
+        <span class="industry-emoji">👴</span>
+        <h3>Senior Care Centres</h3>
+        <p>Provide warm, patient communication for families and residents — ensuring no enquiry or concern ever goes unanswered.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     STATS
+══════════════════════════════════════════ -->
+<div class="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-item reveal">
+        <div class="stat-num">98%</div>
+        <div class="stat-lbl">Call Answer Rate</div>
+      </div>
+      <div class="stat-item reveal d1">
+        <div class="stat-num">3×</div>
+        <div class="stat-lbl">More Leads Captured</div>
+      </div>
+      <div class="stat-item reveal d2">
+        <div class="stat-num">$50K+</div>
+        <div class="stat-lbl">Saved Per Year on Average</div>
+      </div>
+      <div class="stat-item reveal d3">
+        <div class="stat-num">+28%</div>
+        <div class="stat-lbl">Avg. Booking Increase</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TESTIMONIALS
+══════════════════════════════════════════ -->
+<section class="section section-white" id="testimonials">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Testimonials</div>
+      <h2>Businesses Love Nuvaris AI</h2>
+      <p>Don't just take our word for it — hear from the businesses that transformed their front desk.</p>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testi-card reveal">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"Since we brought on Nuvaris AI, missed calls dropped to nearly zero and appointment bookings rose 28%. It handles everything our front desk used to struggle with — and it never takes a day off."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">CW</div>
+          <div>
+            <div class="testi-name">Clearwater Auto Works</div>
+            <div class="testi-role">Auto Repair, Clearwater FL</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal d2">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"Nuvaris AI handled overflow calls during our busiest shifts and freed up our staff to focus on the patients in front of them. The quality of the conversations is genuinely impressive."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:#2d3f5a;">UC</div>
+          <div>
+            <div class="testi-name">Urgent Care Centre</div>
+            <div class="testi-role">Medical, Florida</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal d4">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"As a solo attorney I couldn't justify hiring a full-time receptionist. Nuvaris qualifies every new enquiry, collects case details, and books consultations — around the clock for a fraction of the cost."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:#3d526e;">LF</div>
+          <div>
+            <div class="testi-name">Law Firm Owner</div>
+            <div class="testi-role">Legal Practice, United States</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     PRICING
+══════════════════════════════════════════ -->
+<section class="section" id="pricing">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Pricing</div>
+      <h2>Simple, Transparent Pricing</h2>
+      <p>No setup headaches, no hidden fees. Pick the plan that fits your call volume and start converting more leads today.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <div class="price-plan">Starter</div>
+        <div class="price-amount"><span class="price-currency">$</span>297<span class="price-period">/mo</span></div>
+        <p class="price-desc">Perfect for small businesses and solo practitioners just getting started.</p>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feat"><span class="pf-yes">✓</span> Up to 300 calls / month</li>
+          <li class="price-feat"><span class="pf-yes">✓</span> 24/7 call answering</li>
+          <li class="price-feat"><span class="pf-yes">✓</span> Appointment booking</li>
+          <li class="price-feat"><span class="pf-yes">✓</span> Lead capture & email alerts</li>
+          <li class="price-feat"><span class="pf-no">✕</span> CRM integration</li>
+          <li class="price-feat"><span class="pf-no">✕</span> Custom voice & persona</li>
+          <li class="price-feat"><span class="pf-no">✕</span> Analytics dashboard</li>
+        </ul>
+        <a href="#contact" class="btn btn-outline btn-full">Get Started</a>
+      </div>
+
+      <div class="price-card featured reveal d2">
+        <div class="popular-tag">Most Popular</div>
+        <div class="price-plan light">Growth</div>
+        <div class="price-amount" style="color:var(--off-white);"><span class="price-currency">$</span>597<span class="price-period" style="color:rgba(245,244,239,.4);">/mo</span></div>
+        <p class="price-desc" style="color:rgba(245,244,239,.45);">For growing businesses ready to scale without hiring.</p>
+        <div class="price-divider light"></div>
+        <ul class="price-features">
+          <li class="price-feat" style="color:var(--off-white);"><span class="pf-yes dark-bg">✓</span> Up to 800 calls / month</li>
+          <li class="price-feat" style="color:var(--off-white);"><span class="pf-yes dark-bg">✓</span> 24/7 call answering</li>
+          <li class="price-feat" style="color:var(--off-white);"><span class="pf-yes dark-bg">✓</span> Appointment booking</li>
+          <li class="price-feat" style="color:var(--off-white);"><span class="pf-yes dark-bg">✓</span> Lead capture & email alerts</li>
+          <li class="price-feat" style="color:var(--off-white);"><span class="pf-yes dark-bg">✓</span> CRM integration</li>
+          <li class="price-feat" style="color:var(--off-white);"><span class="pf-yes dark-bg">✓</span> Custom voice & persona</li>
+          <li class="price-feat" style="color:rgba(245,244,239,.4);"><span class="pf-no" style="background:rgba(245,244,239,.08);color:rgba(245,244,239,.2);">✕</span> Analytics dashboard</li>
+        </ul>
+        <a href="#contact" class="btn btn-full" style="background:var(--off-white);color:var(--dark);">Get Started <span class="arrow">→</span></a>
+      </div>
+
+      <div class="price-card reveal d4">
+        <div class="price-plan">Enterprise</div>
+        <div class="price-amount" style="font-size:36px;line-height:1.2;">Custom</div>
+        <p class="price-desc">For high-volume businesses and multi-location practices with advanced needs.</p>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feat"><span class="pf-yes">✓</span> Unlimited calls</li>
+          <li class="price-feat"><span class="pf-yes">✓</span> 24/7 call answering</li>
+          <li class="price-feat"><span class="pf-yes">✓</span> Appointment booking</li>
+          <li class="price-feat"><span class="pf-yes">✓</span> Lead capture & email alerts</li>
+          <li class="price-feat"><span class="pf-yes">✓</span> CRM integration</li>
+          <li class="price-feat"><span class="pf-yes">✓</span> Custom voice & persona</li>
+          <li class="price-feat"><span class="pf-yes">✓</span> Analytics dashboard</li>
+        </ul>
+        <a href="#contact" class="btn btn-outline btn-full">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FAQ
+══════════════════════════════════════════ -->
+<section class="section section-white" id="faq">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>FAQ</div>
+      <h2>Got Questions? We've Got Answers.</h2>
+      <p>Everything you need to know about Nuvaris AI before getting started.</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <div class="faq-q">
+          <span class="faq-q-text">Will callers know they're talking to an AI?</span>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-body">
+          <div class="faq-body-inner">Not unless you want them to. Our AI uses advanced voice technology that sounds completely natural. We can also configure the AI to disclose it's automated if your industry requires it or if you prefer transparency.</div>
+        </div>
+      </div>
+      <div class="faq-item reveal d1">
+        <div class="faq-q">
+          <span class="faq-q-text">How long does setup take?</span>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-body">
+          <div class="faq-body-inner">Most clients are live within 48 hours. We handle all the setup — you share your business info, FAQs, and calendar access, and we do the rest. Everything is tested before going live.</div>
+        </div>
+      </div>
+      <div class="faq-item reveal d2">
+        <div class="faq-q">
+          <span class="faq-q-text">What happens with complex or sensitive calls?</span>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-body">
+          <div class="faq-body-inner">Your AI is trained to recognise when a call needs human attention and will route it to the right team member instantly. You set the rules — we follow them precisely.</div>
+        </div>
+      </div>
+      <div class="faq-item reveal d1">
+        <div class="faq-q">
+          <span class="faq-q-text">Can the AI handle multiple calls at the same time?</span>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-body">
+          <div class="faq-body-inner">Yes — unlike a human receptionist, your AI handles unlimited simultaneous calls. No hold music, no "can I put you on hold?" — every caller gets immediate, full attention.</div>
+        </div>
+      </div>
+      <div class="faq-item reveal d2">
+        <div class="faq-q">
+          <span class="faq-q-text">Does it integrate with my existing calendar or CRM?</span>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-body">
+          <div class="faq-body-inner">Yes. Nuvaris AI integrates with Google Calendar, Calendly, HubSpot, Salesforce, and most major scheduling and CRM platforms. Ask us about a specific integration during your demo call.</div>
+        </div>
+      </div>
+      <div class="faq-item reveal d3">
+        <div class="faq-q">
+          <span class="faq-q-text">Is there a long-term contract?</span>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-body">
+          <div class="faq-body-inner">No. We offer month-to-month plans with no lock-in. We believe in earning your business every month with results — not holding you hostage to a contract.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FINAL CTA
+══════════════════════════════════════════ -->
+<section class="section cta-section" id="contact">
+  <div class="container">
+    <div class="cta-inner reveal">
+      <div class="eyebrow" style="margin:0 auto 22px;"><span class="eyebrow-dot"></span>Get Started Today</div>
+      <h2>Ready to Never Miss<br>a Call Again?</h2>
+      <p>Businesses across the US trust Nuvaris AI to answer every call, capture every lead, and run their front desk on autopilot. Book your free demo — we'll have you live in 48 hours.</p>
+      <div class="cta-buttons">
+        <a href="https://calendly.com" class="btn btn-dark">Book a Free Demo <span class="arrow">→</span></a>
+        <a href="tel:9417052283" class="btn btn-outline">Call 941-705-2283</a>
+      </div>
+      <p class="cta-note">No contracts · No setup fees · Live in 48 hours</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo">
+          <div class="nav-logo-mark footer-logo-mark-footer">
+            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="6" width="14" height="10" rx="3" fill="#F5F4EF" fill-opacity=".9"/>
+              <path d="M7 6V5a3 3 0 016 0v1" stroke="#F5F4EF" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="10" cy="11" r="1.5" fill="#162032"/>
+              <path d="M8 15h4" stroke="#F5F4EF" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="footer-logo-name">Nuvaris<span>AI</span></span>
+        </div>
+        <p>AI-powered voice receptionist that answers every call, books appointments, and captures leads — 24/7, on autopilot.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul class="footer-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#industries">Industries</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul class="footer-links">
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#">Help Centre</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Nuvaris AI. All rights reserved.</p>
+      <div class="footer-btm-links">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════ -->
+<script>
+  // Navbar scroll
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 24);
+  });
+
+  // Mobile menu
+  const mobileNav = document.getElementById('mobileNav');
+  document.getElementById('hamburger').addEventListener('click', () => mobileNav.classList.add('open'));
+  document.getElementById('mobileClose').addEventListener('click', closeMobile);
+  function closeMobile() { mobileNav.classList.remove('open'); }
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.querySelector('.faq-q').addEventListener('click', () => {
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => {
+        i.classList.remove('open');
+        i.querySelector('.faq-body').style.maxHeight = '0';
+      });
+      if (!isOpen) {
+        item.classList.add('open');
+        const body = item.querySelector('.faq-body');
+        body.style.maxHeight = body.scrollHeight + 'px';
+      }
+    });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
